@@ -11,14 +11,14 @@ export class User {
     length: 20,
     nullable: false,
   })
-  firstname!: string;
+  firstName!: string;
 
   @Column({
     type: 'varchar',
     length: 20,
     nullable: true,
   })
-  lastname?: string;
+  lastName?: string;
 
   @Column({
     type: 'varchar',
@@ -31,9 +31,15 @@ export class User {
   @Column({
     type: 'varchar',
     length: 60,
-    nullable: false,
+    nullable: true,
   })
-  password!: string;
+  password?: string;
+
+  @Column({
+    type: 'varchar',
+    nullable: true,
+  })
+  googleId?: string;
 
   @OneToMany(() => Post, (post) => post.author)
   posts!: Post[];
