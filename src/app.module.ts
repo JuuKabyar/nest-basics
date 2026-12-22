@@ -15,31 +15,39 @@ const ENV = process.env.NODE_ENV;
 
 @Module({
   imports: [
-    UsersModule,
-    PostsModule,
-    AuthModule,
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        // entities: [User, Post],
-        autoLoadEntities: true,
-        synchronize: true,
-        port: +configService.get('database.port'),
-        username: configService.get('database.user'),
-        password: configService.get('database.password'),
-        host: configService.get('database.host'),
-        database: configService.get('database.name'),
-      }),
-    }),
-    TagsModule,
-    PostMetaModule,
+    // 1. Load environment variables first
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV}`,
       load: [databaseConfig],
     }),
+
+    // 2. Database configuration
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres' as const,
+
+        autoLoadEntities: configService.get<boolean>(
+          'database.autoLoadEntities',
+        ),
+
+        synchronize: configService.get<boolean>('database.synchronize'),
+
+        port: configService.get<number>('database.port'),
+        username: configService.get<string>('database.user'),
+        password: configService.get<string>('database.password'),
+        host: configService.get<string>('database.host'),
+        database: configService.get<string>('database.name'),
+      }),
+    }),
+
+    UsersModule,
+    PostsModule,
+    AuthModule,
+    TagsModule,
+    PostMetaModule,
   ],
   controllers: [AppController, PostMetaController],
   providers: [AppService],

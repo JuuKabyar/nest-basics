@@ -1,11 +1,25 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { AuthService } from './providers/auth.service';
+import { SignInDto } from './dtos/signin.dto';
 
 /**
- * Controller to connect with auth operations
+ * Controller to handle HTTP requests for the auth resource
  */
 @Controller('auth')
 export class AuthController {
-    constructor (private authService: AuthService){}
+  /**
+   * @param authService - Injected AuthService for authentication logic
+   */
+  constructor(
+    /**
+    Inject authServie
+     */
+    private readonly authService: AuthService,
+  ) {}
 
+  @Post('sign-in')
+  @HttpCode(HttpStatus.OK)
+  public async signIn(@Body() signInDto: SignInDto) {
+    return this.authService.signIn(signInDto);
+  }
 }
