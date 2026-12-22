@@ -1,6 +1,6 @@
 POST http://localhost:5000/users
 Content-Type: application/json
-
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoianV1a2FieWFyQGNvZGVodWJtbS5jb20iLCJpYXQiOjE3OTc5MTA2MzcsImV4cCI6MTc5NzkxNDIzNywiYXVkIjoibG9jYWxob3N0OjUwMDAiLCJpc3MiOiJsb2NhbGhvc3Q6NTAwMCJ9.Xkt3cOBsFtOkyythTVEhXAEiom3COgNdin7GZZLS-Qo
 {
     "firstname":"juu kabyar",
     "lastname":"Htunn",

@@ -9,47 +9,55 @@ import { TagsModule } from './tags/tags.module';
 import { PostMetaController } from './post-meta/post-meta.controller';
 import { PostMetaModule } from './post-meta/post-meta.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { PaginationModule } from './common/pagination/pagination.module';
 import databaseConfig from './config/database.config';
+import envValidation from './config/env.validation';
+import { APP_GUARD } from '@nestjs/core';
+import { AccessTokenGuard } from './auth/guards/access-token/access-token.guard';
+import jwtConfig from './auth/config/jwt.config';
+import { JwtModule } from '@nestjs/jwt';
 
-const ENV = process.env.NODE_ENV;
+const ENV = process.env.NODE_ENV; // development
 
 @Module({
   imports: [
-    // 1. Load environment variables first
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: !ENV ? '.env' : `.env.${ENV}`,
-      load: [databaseConfig],
-    }),
-
-    // 2. Database configuration
+    UsersModule,
+    PostsModule,
+    AuthModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        type: 'postgres' as const,
-
-        autoLoadEntities: configService.get<boolean>(
-          'database.autoLoadEntities',
-        ),
-
-        synchronize: configService.get<boolean>('database.synchronize'),
-
-        port: configService.get<number>('database.port'),
-        username: configService.get<string>('database.user'),
-        password: configService.get<string>('database.password'),
-        host: configService.get<string>('database.host'),
-        database: configService.get<string>('database.name'),
+        type: 'postgres',
+        // entities: [User, Post],
+        autoLoadEntities: configService.get('database.autoLoadEntities'),
+        synchronize: configService.get('database.synchronize'),
+        port: +configService.get('database.port')!,
+        username: configService.get('database.username')!,
+        password: configService.get('database.password')!,
+        host: configService.get('database.host')!,
+        database: configService.get('database.name')!,
       }),
     }),
-
-    UsersModule,
-    PostsModule,
-    AuthModule,
     TagsModule,
     PostMetaModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: !ENV ? '.env' : `.env.${ENV}`,
+      load: [databaseConfig],
+      validationSchema: envValidation,
+    }),
+    PaginationModule,
+    ConfigModule.forFeature(jwtConfig),
+    JwtModule.registerAsync(jwtConfig.asProvider()),
   ],
   controllers: [AppController, PostMetaController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: AccessTokenGuard,
+    },
+  ],
 })
 export class AppModule {}
