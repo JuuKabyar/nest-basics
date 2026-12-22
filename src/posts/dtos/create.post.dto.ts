@@ -17,6 +17,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateTagDto } from 'src/tags/dtos/create-tag.dto';
 import { Type } from 'class-transformer';
 import { CreatePostMetaDto } from 'src/post-meta/dtos/craete-post-meta.dto';
+
 /**
  * DTO for creating a new blog post
  */
@@ -82,11 +83,12 @@ export class CreatePostDto {
 
   /** Optional array of tag strings (each min 2 characters) */
   @ApiPropertyOptional({
-    description: 'Array of tags for blog post',
+    description: 'Array of tag ids for blog post',
     example: [1, 2, 3],
   })
   @IsOptional()
   @IsArray()
+  @IsInt({ each: true })
   tags?: number[];
 
   /** Required post meta (e.g. readTime) */
@@ -98,13 +100,4 @@ export class CreatePostDto {
   @Type(() => CreatePostMetaDto)
   @IsNotEmpty()
   meta!: CreatePostMetaDto;
-
-  /** Required post author id */
-  @ApiProperty({
-    description: 'Author id for the post',
-    example: 1,
-  })
-  @IsNotEmpty()
-  @IsInt()
-  authorId!: number;
 }
