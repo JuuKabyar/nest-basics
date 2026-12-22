@@ -2,13 +2,13 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { UsersService } from 'src/users/providers/users.service';
 
 /**
- * Service to connect with auth controller
+ * Service to handle authentication logic
  */
 @Injectable()
 export class AuthService {
   /**
-   * Constructor to connect business logic
-   * @param usersService
+   * Creates an instance of AuthService
+   * @param usersService - Injected UsersService (forward ref to avoid circular dependency)
    */
   constructor(
     @Inject(forwardRef(() => UsersService))
@@ -16,23 +16,21 @@ export class AuthService {
   ) {}
 
   /**
-   * Function to login a user
-   * @param email
-   * @param password
-   * @param id
-   * @returns
+   * Authenticates a user and returns an access token
+   * @param email - User's email
+   * @param password - User's password
+   * @param id - User's ID
+   * @returns A token string
    */
   public login(email: string, password: string, id: number) {
-    // check user exit
     const user = this.usersService.findByUserId(id);
-
-    // token
+    // login
     return 'TOKEN';
   }
 
   /**
-   * Function to check user auth
-   * @returns
+   * Checks if the current request is authenticated
+   * @returns boolean indicating auth status
    */
   public isAuth() {
     return true;

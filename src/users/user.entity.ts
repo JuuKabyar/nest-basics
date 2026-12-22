@@ -16,13 +16,13 @@ export class User {
   @Column({
     type: 'varchar',
     length: 20,
-    nullable: false,
+    nullable: true,
   })
-  lastname!: string;
+  lastname?: string;
 
   @Column({
     type: 'varchar',
-    length: 20,
+    length: 50,
     nullable: false,
     unique: true,
   })
@@ -30,7 +30,7 @@ export class User {
 
   @Column({
     type: 'varchar',
-    length: 20,
+    length: 60,
     nullable: false,
   })
   password!: string;
